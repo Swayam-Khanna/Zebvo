@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Post {
+  id                 String   @id @default(uuid())
+  platform           String   // Twitter, Reddit, etc.
+  post_id            String   @unique
+  author             String?
+  handle             String?
+  timestamp          DateTime
+  content            String
+  translated_content String?
+  language           String?
+  country            String?
+  engagement_metrics Json?    // { likes, retweets, replies }
+  media_url          String?
+  sentiment          String?  // Positive, Negative, Neutral
+  sentiment_score    Float?
+  category           String?
+  category_score     Float?
+  cluster_id         String?
+  spam_score         Float?
+  is_meaningful      Boolean  @default(true)
+  summary            String?
+  raw_json           Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  Cluster            Cluster? @relation(fields: [cluster_id], references: [id])
+
+  @@index([timestamp])
+  @@index([language])
+  @@index([category])
+}
+
+model Cluster {
+  id              String   @id @default(uuid())
+  topic_summary   String
+  post_count      Int      @default(0)
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  Posts           Post[]
+}
+
+model ExportLog {
+  id         String   @id @default(uuid())
+  user_id    String
+  file_url   String
+  format     String
+  created_at DateTime @default(now())
+}
+
+model ScrapeJob {
+  id         String   @id @default(uuid())
+  platform   String
+  status     String   // pending, running, completed, failed
+  posts_found Int     @default(0)
+  started_at DateTime @default(now())
+  ended_at   DateTime?
+}
